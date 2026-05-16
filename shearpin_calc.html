@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shear Pin &amp; Black Powder Calculator</title>
+<style>
+  :root {
+    --bg: #0f1722;
+    --panel: #17202f;
+    --panel-alt: #1d2738;
+    --border: #2a3650;
+    --text: #e7ecf3;
+    --muted: #8a96ad;
+    --accent: #ff8a3d;
+    --accent-dim: #b85f25;
+    --ok: #5ad19a;
+    --warn: #f5c451;
+    --mono: "SF Mono", "Menlo", "Consolas", monospace;
+    --sans: "Helvetica Neue", "Inter", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .app {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 22px 24px 32px;
+  }
+
+  /* Header */
+  header.top {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 20px; margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  header.top h1 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+  }
+  header.top p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    max-width: 720px;
+  }
+  .btn-row { display: flex; gap: 8px; }
+
+  /* Buttons */
+  button {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    border: 0; border-radius: 6px; cursor: pointer;
+    padding: 9px 16px;
+    transition: background 100ms ease, transform 60ms ease;
+  }
+  button:active { transform: translateY(1px); }
+  .btn-accent {
+    background: var(--accent); color: #1a1306;
+  }
+  .btn-accent:hover { background: var(--accent-dim); color: #fff5e6; }
+  .btn-ghost {
+    background: var(--panel); color: var(--text);
+  }
+  .btn-ghost:hover { background: var(--panel-alt); }
+
+  /* Panels */
+  .panel {
+    background: var(--panel);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .panel-title {
+    color: var(--accent);
+    font-size: 15px; font-weight: 700;
+    padding: 12px 18px 0;
+    letter-spacing: 0.02em;
+  }
+  .card {
+    background: var(--panel-alt);
+    border-radius: 8px;
+    margin: 10px 14px;
+    padding: 6px 4px 10px;
+  }
+  .group-label {
+    color: var(--muted);
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 10px 14px 4px;
+  }
+
+  /* Two-column layout for section panels */
+  .sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 880px) {
+    .sections { grid-template-columns: 1fr; }
+  }
+
+  /* Shared param grid */
+  .shared-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 4px 8px;
+  }
+  @media (max-width: 760px) {
+    .shared-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Field rows */
+  .field {
+    background: var(--panel-alt);
+    border-radius: 6px;
+    padding: 9px 12px 11px;
+    margin: 4px;
+  }
+  .field-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .field-label {
+    font-size: 13px;
+    flex: 1;
+  }
+  .info-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; padding: 0;
+    border-radius: 50%; cursor: pointer;
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border);
+    font-family: var(--sans); font-size: 11px; font-weight: 700;
+    transition: color 100ms, border-color 100ms, background 100ms;
+  }
+  .info-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(255, 138, 61, 0.08);
+  }
+
+  .field input {
+    width: 90px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    text-align: right;
+    outline: none;
+    transition: border-color 100ms, background 100ms;
+  }
+  .field input:focus {
+    border-color: var(--accent);
+    background: var(--bg);
+  }
+  .field .unit {
+    color: var(--muted);
+    font-size: 12px;
+    width: 32px;
+  }
+  .field .hint {
+    color: var(--muted);
+    font-size: 11px;
+    font-style: italic;
+    margin-top: 4px;
+  }
+
+  /* Results */
+  .result-row {
+    display: flex; align-items: center;
+    padding: 5px 14px;
+    gap: 10px;
+  }
+  .result-row .r-label {
+    flex: 1; font-size: 13px;
+  }
+  .result-row .r-value {
+    font-family: var(--mono);
+    font-size: 14px;
+    text-align: right;
+    min-width: 84px;
+  }
+  .result-row .r-unit {
+    color: var(--muted);
+    font-size: 12px;
+    width: 32px;
+  }
+  .result-row.accent .r-value { color: var(--warn); font-weight: 700; }
+  .result-row.big .r-value { color: var(--accent); font-size: 19px; font-weight: 700; }
+  .result-row .r-sub {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 400;
+    font-family: var(--mono);
+    margin-top: 1px;
+  }
+  .result-row.warn .r-value { color: #ff6b6b; }
+  .result-row.warn .r-sub  { color: #c66; }
+
+  .advice {
+    margin: 8px 14px 14px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: rgba(255, 107, 107, 0.10);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    color: #ffb1b1;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .advice b { color: #ff6b6b; }
+  .advice.hidden { display: none; }
+  .sep {
+    height: 1px; background: var(--border);
+    margin: 6px 14px;
+  }
+
+  /* Summary footer */
+  .summary {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text);
+    display: flex; gap: 28px; flex-wrap: wrap;
+  }
+  .summary b { color: var(--accent); font-weight: 700; }
+  .summary .tag { color: var(--muted); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(7, 12, 22, 0.72);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 1000;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 620px;
+    width: 100%;
+    max-height: 86vh;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    animation: pop 140ms ease-out;
+  }
+  @keyframes pop {
+    from { transform: scale(0.96); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+  .modal h2 {
+    margin: 0;
+    padding: 18px 22px 6px;
+    color: var(--accent);
+    font-size: 18px;
+  }
+  .modal-body {
+    padding: 6px 22px 18px;
+    overflow-y: auto;
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .modal-body h3 {
+    color: var(--warn);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    margin: 14px 0 6px;
+  }
+  .modal-body p { margin: 6px 0; }
+  .modal-body ul {
+    margin: 6px 0; padding-left: 20px;
+  }
+  .modal-body li { margin: 3px 0; }
+  .modal-body code {
+    background: var(--panel-alt);
+    padding: 2px 6px; border-radius: 4px;
+    font-family: var(--mono); font-size: 12.5px;
+  }
+  .modal-foot {
+    padding: 12px 22px 18px;
+    display: flex; justify-content: flex-end;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Shear Pin &amp; Black Powder Calculator</h1>
+      <p>
+        Dual-deployment sizing — port of
+        <code style="color:var(--muted)">icl-rocketry/Shearpin-BP-calculator</code>.
+        All quantities update live. Click any ⓘ for parameter details.
+      </p>
+    </div>
+    <div class="btn-row">
+      <button class="btn-ghost" id="resetBtn">Reset to defaults</button>
+      <button class="btn-accent" id="recalcBtn">Recalculate</button>
+    </div>
+  </header>
+
+  <!-- Shared parameters -->
+  <section class="panel">
+    <div class="panel-title">SHARED PARAMETERS</div>
+    <div class="card">
+      <div class="shared-grid" id="sharedGrid"></div>
+    </div>
+  </section>
+
+  <!-- Sections -->
+  <div class="sections">
+    <section class="panel" id="droguePanel">
+      <div class="panel-title">DROGUE SECTION</div>
+      <div class="card">
+        <div class="group-label">GEOMETRY &amp; TARGET</div>
+        <div id="drogueInputs"></div>
+      </div>
+      <div class="card">
+        <div class="group-label">RESULTS</div>
+        <div id="drogueResults"></div>
+        <div class="sep"></div>
+        <div class="group-label">WITH SHEAR-PIN LOAD</div>
+        <div id="drogueWithPins"></div>
+        <div class="advice hidden" id="drogueAdvice"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="mainPanel">
+      <div class="panel-title">MAIN SECTION</div>
+      <div class="card">
+        <div class="group-label">GEOMETRY &amp; TARGET</div>
+        <div id="mainInputs"></div>
+      </div>
+      <div class="card">
+        <div class="group-label">RESULTS</div>
+        <div id="mainResults"></div>
+        <div class="sep"></div>
+        <div class="group-label">WITH SHEAR-PIN LOAD</div>
+        <div id="mainWithPins"></div>
+        <div class="advice hidden" id="mainAdvice"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="summary" id="summary"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn-accent" id="modalClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- constants ----------
+const LB_PER_N = 1 / 4.44822;
+const PSI_PER_PA = 1 / 6894.76;     // 1 Pa = 1.45e-4 psi
+const BP_NUM = 454;
+const BP_DEN = 266 * 3307;
+
+// ---------- info content ----------
+// Each entry: [title, html-body]
+const INFO = {
+  diameter: [
+    "Inner Diameter",
+    `<p>The inside diameter of the airframe tube at the pressurised section
+       (coupler ID, not outer tube OD).</p>
+     <h3>Why it matters</h3>
+     <p>Sets the pressurised cross-sectional area
+        <code>Ap = π·(d/2)²</code>. Area drives both the force the gas can
+        exert on the bulkhead (<code>F = Ap·P</code>) and the internal volume
+        that must be filled with hot gas.</p>
+     <h3>Typical values</h3>
+     <ul>
+       <li>38 mm minimum-diameter sustainers — ~1.5 in</li>
+       <li>54 mm class — ~2.15 in</li>
+       <li>4-inch airframe — ~3.9 in</li>
+       <li>6-inch airframe — ~5.9 in (default)</li>
+     </ul>
+     <h3>Tip</h3>
+     <p>Measure the inside of the coupler with calipers — wall thickness on
+        fiberglass / phenolic tubes makes the ID noticeably smaller than the
+        nominal OD.</p>`
+  ],
+  length: [
+    "Section Length",
+    `<p>Distance from the ejection charge bulkhead to the first obstruction
+        the gas must push against — usually the base of the nose cone or the
+        shoulder of the next coupler.</p>
+     <h3>Why it matters</h3>
+     <p>Combined with diameter, sets the volume that needs to reach the
+        target pressure: <code>Vp = Ap · L</code>. Doubling the length
+        doubles the BP charge.</p>
+     <h3>How to measure</h3>
+     <p>With the rocket assembled, measure from the top face of the e-bay
+        bulkhead (where the charge well sits) to the bottom of whatever seals
+        the section. Don't include space inside the nose cone if it isn't
+        sealed off — that volume gets pressurised too.</p>
+     <h3>Gotcha</h3>
+     <p>Vent / pressure-equalisation holes don't reduce effective volume
+        appreciably — the burn is faster than the bleed-down.</p>`
+  ],
+  target_p: [
+    "Target Pressure",
+    `<p>Desired peak gauge pressure inside the section at the moment of
+        separation.</p>
+     <h3>Why it matters</h3>
+     <p>Used together with diameter and length to compute the baseline BP
+        mass via the imperial form of the ideal-gas relation used by the
+        original MATLAB script:</p>
+     <p><code>BP (g) = Vp · P · 454 / (266 · 3307)</code></p>
+     <h3>Typical values</h3>
+     <ul>
+       <li><b>15 psi</b> — community baseline for reliable separation (default)</li>
+       <li>10 psi — light couplers, low-friction joints</li>
+       <li>20 psi — heavy/long sections, tight friction-fit shoulders</li>
+     </ul>
+     <h3>Note</h3>
+     <p>This is the pressure needed <em>before</em> shear-pin load is added.
+        The tool automatically uprates pressure and BP mass to also break the
+        pins.</p>`
+  ],
+  pin: [
+    "Shear Pin Force",
+    `<p>Force at which a single shear pin fails in single shear, in
+        pounds-force. Pick the value that matches the pin you actually plan
+        to install.</p>
+     <h3>Why it matters</h3>
+     <p>Number of pins required = applied load / per-pin shear force. Lower
+        per-pin force → more pins required for the same load.</p>
+     <h3>Typical values (nylon screws)</h3>
+     <ul>
+       <li><b>2-56 nylon — ~35 lbf</b> (default; finer-grained pin count,
+           good for smaller airframes)</li>
+       <li><b>4-40 nylon — ~53 lbf</b> (stronger per hole, easier to install
+           in thick fiberglass, coarser quantisation)</li>
+       <li>6-32 nylon — ~80 lbf (larger rockets / high shock loads)</li>
+       <li>Brass / steel pins — much higher; rarely used as shear pins
+           because they don't fail predictably</li>
+     </ul>
+     <h3>Where the number comes from</h3>
+     <p>Tensile strength of nylon 6/6 (~12 kpsi) × single-shear area of the
+        minor diameter. Per-batch values drift ±15% with supplier and
+        humidity. Test destructively if you need tight confidence.</p>
+     <h3>Tip</h3>
+     <p>If the calc returns more than ~8 pins for the size you picked,
+        switch to a larger pin rather than drilling extra holes.</p>`
+  ],
+  q: [
+    "Max Dynamic Pressure (q)",
+    `<p>Peak aerodynamic pressure on the airframe during flight, in pascals.
+        This sets how hard the airflow tries to drag-separate the joints —
+        the primary load case for shear pins.</p>
+     <h3>Why it matters</h3>
+     <p>Drag-separation force on a joint =
+        <code>q · A · Cd · SF</code>.
+        Both drogue and main pins are sized to hold this load.</p>
+     <h3>Where it comes from</h3>
+     <p><b>OpenRocket / RASAero</b> reports max-Q directly. Or compute it
+        from peak velocity:</p>
+     <p><code>q = ½ · ρ · v²</code></p>
+     <p>with ρ ≈ 1.225 kg/m³ at sea level (conservative; ρ drops with
+        altitude, so using sea-level density overestimates q, which is on
+        the safe side).</p>
+     <h3>Typical values</h3>
+     <ul>
+       <li>Mach 0.5 @ sea level — <b>~18 kPa</b></li>
+       <li>Mach 0.7 @ sea level — <b>~36 kPa</b> (typical L2 6" rocket)</li>
+       <li>Mach 1.0 @ sea level — <b>~71 kPa</b></li>
+       <li>Mach 1.5 @ 2 km altitude — <b>~120 kPa</b></li>
+     </ul>
+     <p>Default <b>30,000 Pa</b> covers most subsonic HPR flights.</p>`
+  ],
+  cd: [
+    "Drag Coefficient (Cd)",
+    `<p>Effective drag coefficient for the bit of the airframe trying to
+        drag-separate at this joint.</p>
+     <h3>Why it matters</h3>
+     <p>Drag-separation force = <code>q · A · Cd</code>. The per-section Cd
+        captures which surfaces ahead of the joint are exposed to the
+        airflow.</p>
+     <h3>Defaults</h3>
+     <ul>
+       <li><b>Main joint (nose cone) — Cd ≈ 0.4.</b> Only the nose-cone shape
+           is forward of this joint, so this is just nose-cone drag.</li>
+       <li><b>Drogue joint — Cd ≈ 0.6.</b> Everything forward of the drogue
+           joint (e-bay + main bay + nose cone) drives this load — higher
+           effective Cd because there's more wetted area producing
+           pressure / skin-friction drag, plus inertial reaction of that
+           larger mass to deceleration.</li>
+     </ul>
+     <h3>Adjust if</h3>
+     <ul>
+       <li>Boat-tail or unusual nose-cone shape → tune main Cd 0.3–0.6.</li>
+       <li>Very long upper section with fins ahead of drogue joint → push
+           drogue Cd to 0.7–0.8.</li>
+       <li>Short minimum-diameter sustainer → drop to 0.3–0.4.</li>
+     </ul>`
+  ],
+  sf: [
+    "Safety Factor on Pins",
+    `<p>Multiplier applied to the computed drag-separation load when sizing
+        pin count. Applied to <b>both</b> drogue and main pins.</p>
+     <h3>Why it matters</h3>
+     <p>Required pin load = <code>q · A · Cd · SF</code>.</p>
+     <p>Raising SF makes the joint harder to accidentally separate, at the
+        cost of more pins (more holes) and a larger BP charge to overcome
+        them.</p>
+     <h3>Typical values</h3>
+     <ul>
+       <li>1.5 — minimal margin, well-characterised aero / mass-constrained vehicles</li>
+       <li><b>2.0</b> — common default (recommended)</li>
+       <li>2.5–3.0 — uncertain aero load, prior premature-separation incidents</li>
+     </ul>`
+  ],
+};
+
+// ---------- core math ----------
+// Drag-separation load = q · A · Cd, with q [Pa] → psi for an in² area.
+function calcSection(d, l, p, qPa, cd, sf, fPerPin) {
+  const area = Math.PI * Math.pow(d / 2, 2);
+  const volume = area * l;
+  const fGas = area * p;
+  const bpBase = volume * p * BP_NUM / BP_DEN;
+
+  const qPsi = qPa * PSI_PER_PA;
+  const dragLoad = qPsi * area * cd;      // lb
+  const pinLoad  = dragLoad * sf;          // lb
+
+  const pins = fPerPin ? pinLoad / fPerPin : 0;
+  const pinsCeil = Number.isFinite(pins) ? Math.ceil(pins) : 0;
+  const restraint = pinsCeil * fPerPin;
+
+  const fNew = fGas + pinLoad;
+  const pNew = area ? fNew / area : 0;
+  const bpNew = volume * pNew * BP_NUM / BP_DEN;
+  return {
+    area, volume, fGas, bpBase,
+    dragLoad, pinLoad,
+    pins, pinsCeil, restraint,
+    fNew, pNew, bpNew,
+  };
+}
+
+// ---------- input + result builders ----------
+const fields = {};   // id -> input element
+const results = {};  // id -> value span
+
+function num(id) {
+  const v = parseFloat(fields[id].value);
+  return Number.isFinite(v) ? v : 0;
+}
+
+function makeField(parent, opts) {
+  // opts: {id, label, unit, default, hint, info}
+  const wrap = document.createElement("div");
+  wrap.className = "field";
+
+  const row = document.createElement("div");
+  row.className = "field-row";
+
+  const labelWrap = document.createElement("div");
+  labelWrap.className = "field-label";
+  labelWrap.textContent = opts.label;
+  row.appendChild(labelWrap);
+
+  if (opts.info) {
+    const ib = document.createElement("button");
+    ib.className = "info-btn";
+    ib.type = "button";
+    ib.textContent = "i";
+    ib.setAttribute("aria-label", `Info about ${opts.label}`);
+    ib.title = `What is "${opts.label}"?`;
+    ib.addEventListener("click", () => openModal(INFO[opts.info]));
+    labelWrap.appendChild(document.createTextNode(" "));
+    labelWrap.appendChild(ib);
+  }
+
+  const input = document.createElement("input");
+  input.type = "number";
+  input.step = "any";
+  input.value = opts.default;
+  input.id = opts.id;
+  input.dataset.default = opts.default;
+  input.addEventListener("input", recalculate);
+  fields[opts.id] = input;
+  row.appendChild(input);
+
+  const u = document.createElement("span");
+  u.className = "unit"; u.textContent = opts.unit;
+  row.appendChild(u);
+
+  wrap.appendChild(row);
+
+  if (opts.hint) {
+    const h = document.createElement("div");
+    h.className = "hint"; h.textContent = opts.hint;
+    wrap.appendChild(h);
+  }
+
+  parent.appendChild(wrap);
+}
+
+function makeResult(parent, opts) {
+  // opts: {id, label, unit, accent, big}
+  const row = document.createElement("div");
+  row.className = "result-row" +
+    (opts.accent ? " accent" : "") +
+    (opts.big ? " big" : "");
+  const l = document.createElement("div");
+  l.className = "r-label"; l.textContent = opts.label;
+  const v = document.createElement("div");
+  v.className = "r-value"; v.textContent = "—";
+  const u = document.createElement("div");
+  u.className = "r-unit"; u.textContent = opts.unit;
+  row.appendChild(l); row.appendChild(v); row.appendChild(u);
+  parent.appendChild(row);
+  results[opts.id] = v;
+}
+
+// ---------- build UI ----------
+const shared = document.getElementById("sharedGrid");
+makeField(shared, { id: "fpin", label: "Shear pin force",   unit: "lb", default: 35,    hint: "2-56 nylon ≈ 35 lb · 4-40 nylon ≈ 53 lb · 6-32 ≈ 80 lb.",   info: "pin" });
+makeField(shared, { id: "q",    label: "Max dynamic pressure", unit: "Pa", default: 30000, hint: "From OpenRocket max-Q. ~30 kPa ≈ Mach 0.65 at sea level.", info: "q" });
+makeField(shared, { id: "sf",   label: "Pin safety factor", unit: "×",  default: 2.0,   hint: "Multiplier on the drag-separation load.",                    info: "sf" });
+
+function buildSection(prefix, parentInputs, parentResults, parentPins, cdDefault, cdHint) {
+  makeField(parentInputs, { id: prefix + "_d",  label: "Inner diameter",    unit: "in",  default: 6,         hint: "Tube I.D. of the pressurised section.",              info: "diameter" });
+  makeField(parentInputs, { id: prefix + "_l",  label: "Section length",    unit: "in",  default: 13,        hint: "Distance between bulkhead and nose-cone / coupler.", info: "length"   });
+  makeField(parentInputs, { id: prefix + "_p",  label: "Target pressure",   unit: "psi", default: 15,        hint: "15 psi is the typical baseline target.",             info: "target_p" });
+  makeField(parentInputs, { id: prefix + "_cd", label: "Drag coefficient",  unit: "Cd",  default: cdDefault, hint: cdHint,                                                info: "cd"       });
+
+  makeResult(parentResults, { id: prefix + "_area",   label: "Pressurised area",             unit: "in²" });
+  makeResult(parentResults, { id: prefix + "_volume", label: "Pressurised volume",           unit: "in³" });
+  makeResult(parentResults, { id: prefix + "_fgas",   label: "Gas force at target pressure", unit: "lb"  });
+  makeResult(parentResults, { id: prefix + "_bpbase", label: "Baseline BP charge",           unit: "g"   });
+
+  makeResult(parentPins, { id: prefix + "_dragload",  label: "Drag-separation load",       unit: "lb" });
+  makeResult(parentPins, { id: prefix + "_pinload",   label: "Pin demand (load × SF)",     unit: "lb" });
+  makeResult(parentPins, { id: prefix + "_pins",      label: "Pins required",              unit: "pins", accent: true });
+  makeResult(parentPins, { id: prefix + "_restraint", label: "Total pin restraint",        unit: "lb" });
+  makeResult(parentPins, { id: prefix + "_pnew",      label: "Required pressure",          unit: "psi" });
+  makeResult(parentPins, { id: prefix + "_bpnew",     label: "Required BP charge",         unit: "g",   big: true });
+}
+
+buildSection("drogue", document.getElementById("drogueInputs"),
+             document.getElementById("drogueResults"),
+             document.getElementById("drogueWithPins"),
+             0.6, "≈ 0.6 — drag on everything forward of the drogue joint.");
+buildSection("main",   document.getElementById("mainInputs"),
+             document.getElementById("mainResults"),
+             document.getElementById("mainWithPins"),
+             0.4, "≈ 0.4 — nose-cone drag only.");
+
+// ---------- modal ----------
+const backdrop = document.getElementById("modalBackdrop");
+const mTitle = document.getElementById("modalTitle");
+const mBody = document.getElementById("modalBody");
+const mClose = document.getElementById("modalClose");
+
+function openModal([title, html]) {
+  mTitle.textContent = title;
+  mBody.innerHTML = html;
+  backdrop.classList.add("open");
+  mClose.focus();
+}
+function closeModal() { backdrop.classList.remove("open"); }
+mClose.addEventListener("click", closeModal);
+backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeModal(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && backdrop.classList.contains("open")) closeModal();
+});
+
+// ---------- format helpers ----------
+function fmt(x, dp = 3) {
+  if (!Number.isFinite(x)) return "—";
+  return x.toFixed(dp);
+}
+
+// ---------- recalculate ----------
+const PIN_WARN = 8;  // counts at or above this flag a warning
+
+function recalculate() {
+  const fPin = num("fpin") || 1;
+  const qPa = num("q");
+  const sf = num("sf") || 1;
+
+  const d = calcSection(num("drogue_d"), num("drogue_l"), num("drogue_p"),
+                        qPa, num("drogue_cd"), sf, fPin);
+  const m = calcSection(num("main_d"), num("main_l"), num("main_p"),
+                        qPa, num("main_cd"), sf, fPin);
+
+  function paintPinCell(el, raw, n) {
+    el.innerHTML = `${n}<span class="r-sub">calc ${fmt(raw, 2)}</span>`;
+    el.parentElement.classList.toggle("warn", n >= PIN_WARN);
+  }
+
+  function paint(prefix, r) {
+    results[prefix + "_area"].textContent     = fmt(r.area, 3);
+    results[prefix + "_volume"].textContent   = fmt(r.volume, 2);
+    results[prefix + "_fgas"].textContent     = fmt(r.fGas, 2);
+    results[prefix + "_bpbase"].textContent   = fmt(r.bpBase, 3);
+    results[prefix + "_dragload"].textContent = fmt(r.dragLoad, 2);
+    results[prefix + "_pinload"].textContent  = fmt(r.pinLoad, 2);
+    paintPinCell(results[prefix + "_pins"], r.pins, r.pinsCeil);
+    results[prefix + "_restraint"].textContent = fmt(r.restraint, 1);
+    results[prefix + "_pnew"].textContent      = fmt(r.pNew, 3);
+    results[prefix + "_bpnew"].textContent     = fmt(r.bpNew, 3);
+
+    const advice = document.getElementById(prefix + "Advice");
+    if (r.pinsCeil >= PIN_WARN) {
+      advice.classList.remove("hidden");
+      advice.innerHTML =
+        `<b>⚠ ${r.pinsCeil} pins is a lot of holes around the airframe.</b>
+         Either switch to a stronger pin (e.g. 4-40 ≈ 53 lb, 6-32 ≈ 80 lb) so
+         the count drops below ~6–8, or revisit the inputs — max-Q, the
+         drag coefficient, or the safety factor may be overestimated.`;
+    } else {
+      advice.classList.add("hidden");
+      advice.innerHTML = "";
+    }
+  }
+  paint("drogue", d);
+  paint("main", m);
+
+  document.getElementById("summary").innerHTML =
+    `<div><span class="tag">Drogue</span>  BP <b>${fmt(d.bpNew, 3)} g</b>` +
+    `  @ ${fmt(d.pNew, 2)} psi · <b>${d.pinsCeil}</b> pins ` +
+    `(holds ${fmt(d.restraint, 0)} lb vs ${fmt(d.pinLoad, 0)} lb demand)</div>` +
+    `<div><span class="tag">Main</span>  BP <b>${fmt(m.bpNew, 3)} g</b>` +
+    `  @ ${fmt(m.pNew, 2)} psi · <b>${m.pinsCeil}</b> pins ` +
+    `(holds ${fmt(m.restraint, 0)} lb vs ${fmt(m.pinLoad, 0)} lb demand)</div>`;
+}
+
+// ---------- reset ----------
+document.getElementById("resetBtn").addEventListener("click", () => {
+  Object.values(fields).forEach((el) => {
+    el.value = el.dataset.default;
+  });
+  recalculate();
+});
+document.getElementById("recalcBtn").addEventListener("click", recalculate);
+
+// initial paint
+recalculate();
+</script>
+</body>
+</html>
