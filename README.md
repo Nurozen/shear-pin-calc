@@ -52,10 +52,11 @@ This is a re-implementation of and improvement on:
 - **ICLR Wiki — Shear pin calculations**
   <https://wiki.imperialrocketry.com/Airframe__Recovery/How_To_Recovery/Shear_pin_calculations.html>
   Companion write-up of the rationale behind the original MATLAB analysis.
-- **NAR / Rimworld BP charge calculator**
-  <http://www.rimworld.com/nassarocketry/tools/chargecalc/index.html>
+- **NAR / Rimworld BP charge calculator** *(original site is dead;
+  Wayback Machine snapshot from 2020)*
+  <https://web.archive.org/web/20201111165643/http://www.rimworld.com/nassarocketry/tools/chargecalc/index.html>
   Independent confirmation of the imperial-units PV = nRT form used for
-  BP-mass.
+  BP-mass. Cited by the original MATLAB script.
 
 ### Departures from the original
 
